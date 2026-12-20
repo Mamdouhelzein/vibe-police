@@ -1,9 +1,9 @@
 ---
-name: website-security-review
+name: vibe-police
 description: Review and harden a website, web app or API before launch or during maintenance. When invoked, apply safe local fixes, run regression tests and recheck affected controls. Covers access, rate limits, API keys, SQL injection prevention, XSS defenses and deployment settings. Supports read-only reviews on request.
 ---
 
-# Website security review
+# Vibe Police
 
 When the user invokes this skill, **review and fix by default**. Work through the whole supplied project unless the user narrows the scope. Apply every safe, in-scope local repair you can verify without pausing for routine approval. Continue with independent fixes when one needs a decision.
 

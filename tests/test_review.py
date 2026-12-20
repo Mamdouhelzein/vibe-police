@@ -9,7 +9,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "skills" / "website-security-review"
+SKILL = ROOT / "skills" / "vibe-police"
 CLI = [sys.executable, str(SKILL / "scripts" / "coverage.py")]
 
 

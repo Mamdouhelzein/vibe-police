@@ -1,4 +1,6 @@
-# Website Security Review
+# Vibe Police
+
+*You have the right to remain secure. Anything you deploy can and will be used against you.*
 
 A Codex skill that reviews your website, applies safe local fixes, runs regression tests and rechecks the changed code. It reports which fixes passed locally, which changes still need verification and what needs your attention.
 
@@ -6,31 +8,33 @@ A Codex skill that reviews your website, applies safe local fixes, runs regressi
 
 **80 controls** · **8 review areas** · **70 linked sources**
 
-[Review checklist](skills/website-security-review/references/controls.md) · [Worked decisions](skills/website-security-review/references/decisions.md) · [Research and OWASP maps](skills/website-security-review/references/research.md) · [Skill instructions](skills/website-security-review/SKILL.md)
+[Review checklist](skills/vibe-police/references/controls.md) · [Worked decisions](skills/vibe-police/references/decisions.md) · [Research and OWASP maps](skills/vibe-police/references/research.md) · [Skill instructions](skills/vibe-police/SKILL.md)
 
 ## Install
 
-Download the repository and copy the entire `skills/website-security-review` directory into your website project's `.agents/skills/` directory. The result should include `.agents/skills/website-security-review/SKILL.md` with its sibling folders. Keep any existing local customization when updating. See [Codex skill discovery](https://developers.openai.com/codex/skills/) for other installation locations.
+Download the repository and copy the entire `skills/vibe-police` directory into your website project's `.agents/skills/` directory. The result should include `.agents/skills/vibe-police/SKILL.md` with its sibling folders. Keep any existing local customization when updating. See [Codex skill discovery](https://developers.openai.com/codex/skills/) for other installation locations.
+
+**Upgrading from Website Security Review?** Replace the old `.agents/skills/website-security-review/` installation with `.agents/skills/vibe-police/` after preserving any customizations. Update saved prompts to use `$vibe-police`.
 
 Open the project in Codex and choose a scope.
 
 **Full project**
 
 ```text
-Use $website-security-review on this project before launch.
+Use $vibe-police on this project before launch.
 ```
 
 **Focused fixes**
 
 ```text
-Use $website-security-review on sign-in and password recovery.
+Use $vibe-police on sign-in and password recovery.
 Check rate limiting, session handling and private data.
 ```
 
 **Report only**
 
 ```text
-Use $website-security-review in read-only mode. Prioritize the findings
+Use $vibe-police in read-only mode. Prioritize the findings
 and tell me which settings to confirm with my hosting provider.
 ```
 
@@ -82,14 +86,14 @@ From the downloaded repository, run these commands in a POSIX shell with Python 
 
 ```sh
 review_dir="$(mktemp -d)"
-python3 skills/website-security-review/scripts/coverage.py init > "$review_dir/review.json"
+python3 skills/vibe-police/scripts/coverage.py init > "$review_dir/review.json"
 echo "$review_dir/review.json"
 ```
 
 Edit that private file. Set the scope, then give each ID a status of `supported`, `gap`, `unknown` or `na` and a redacted note explaining the decision. In the same shell, run the check.
 
 ```sh
-python3 skills/website-security-review/scripts/coverage.py check "$review_dir/review.json"
+python3 skills/vibe-police/scripts/coverage.py check "$review_dir/review.json"
 ```
 
 ## Test the package

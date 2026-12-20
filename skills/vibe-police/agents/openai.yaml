@@ -1,0 +1,4 @@
+interface:
+  display_name: "Vibe Police"
+  short_description: "Review websites, apply safe fixes and test them"
+  default_prompt: "Use $vibe-police to review the entire project, apply safe local fixes, run regression tests and report remaining risks."
