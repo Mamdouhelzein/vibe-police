@@ -1,11 +1,15 @@
 ---
 name: website-security-review
-description: Review a website, web app or API before launch or during hardening. Use for defensive reviews of project code, design, configuration, developer mistakes and deployment evidence, including rate limits, API key handling, SQL injection prevention and XSS defenses. Produces prioritized fixes and verification steps.
+description: Review and harden a website, web app or API before launch or during maintenance. When invoked, apply safe local fixes, run regression tests and recheck affected controls. Covers access, rate limits, API keys, SQL injection prevention, XSS defenses and deployment settings. Supports read-only reviews on request.
 ---
 
 # Website security review
 
-Work from the owner's supplied project and configuration. Default to read-only review. For a fix request, make scoped changes, preserve intended public behavior and run safe local regression tests. Do not deploy, change accounts, rotate keys or publish findings as part of a review.
+When the user invokes this skill, **review and fix by default**. Work through the whole supplied project unless the user narrows the scope. Apply every safe, in-scope local repair you can verify without pausing for routine approval. Continue with independent fixes when one needs a decision.
+
+Honor read-only, audit-only, explanation, plan-only and no-edit requests. In those cases leave files unchanged and give the fix and expected test result. A question about this skill or a request for an ordinary code review does not authorize edits. If only design notes or screenshots are available, report what you can establish from them.
+
+Keep fixes local. Do not commit, push, deploy, alter live services or accounts, spend money, rotate credentials or publish findings as part of this workflow.
 
 ## Set the scope
 
@@ -33,13 +37,24 @@ Record one disposition per ID for the defined scope. If protections differ by pa
 
 For a repeatable review, use the optional bundled [coverage helper](scripts/coverage.py) from the skill directory. Run `python3 scripts/coverage.py init` to emit a private JSON worksheet on stdout. Fill in evidence or reasons and run `python3 scripts/coverage.py check PATH`. It checks accounting only. Keep the worksheet outside tracked files. Without Python, use the same dispositions in Markdown.
 
+## Repair and recheck
+
+Group confirmed gaps by root cause and prioritize by harm. In fix mode, carry each eligible change through the following loop.
+
+1. **Establish the baseline.** Inspect the working tree and existing edits without resetting them. Identify the intended contract, affected consumers and applicable tests. Record relevant pre-existing failures. Work in small, reversible changes. Preserve unrelated work, including uncommitted changes in the same file.
+2. **Choose the fix.** Proceed when the requirement is clear, the effect is bounded and the repair preserves legitimate use. Follow existing project patterns and fix the source of truth. For example, return only documented public fields, bind values using the existing database driver, or use a text binding for a plain label. Do not guess access rules, quota values, trusted origins or required HTML support. Keep uncertain items open and specify the missing decision. Defer destructive migrations, breaking changes and changes that require coordinated external rollout.
+3. **Prove the behavior.** Add or extend focused regression tests using synthetic data. Where practical, demonstrate the failing expectation on the original behavior first. Test both the intended protection and a permitted case. For a plain label, check that markup-like text displays literally and that ordinary Unicode names still render. For limits, check allowance, denial and recovery using a fake clock. Never weaken existing assertions to get a pass.
+4. **Patch and run.** Make the smallest sufficient change. Run the focused tests and relevant existing suite, build or configuration checks when safe. If no harness exists, use an isolated behavioral check or configuration assertion. Inspect the resulting diff and recheck the original control, other affected paths and adjacent behavior. A green build alone cannot establish the fix.
+5. **Resolve failures.** Diagnose new failures and correct them. If a change causes a regression you cannot resolve, undo only your own affected edits when safely separable. Preserve other work. For blocked tests, explain the exact limitation and remaining check. Never claim an untested change is verified. Stop retrying when the next step would require new authority, missing evidence or unsafe side effects.
+6. **Reconcile.** Rerun relevant checks after the final batch. Update coverage against the resulting state and retain the original evidence in the finding. A local fix cannot establish deployment or invalidate exposed credentials. Keep any remaining operational action visible.
+
 ## Return a decision
 
-Lead with the most important action and what could happen to users. Keep it readable for a first-time developer. Include the following.
+Lead with the most important remaining risk and a short summary of results. Separate **fixed and verified locally**, **changed but unverified**, and **open** items, including reverted changes and owner actions. In read-only mode state that no changes were made. Keep it readable for a first-time developer. Include the following.
 
 1. **Scope and limits** — what was actually inspected or run, missing deployment evidence and any sampling.
 2. **Prioritized findings** — group by root cause. For each give priority, confidence, IDs, redacted file and line or setting, affected users/data, conditions, smallest effective fix, owner and a regression check with expected result. Link specific guidance when useful. Separate observed facts from inferences.
 3. **Coverage** — give counts and compact ID groups, with evidence or a private worksheet for detail. Distinguish open deployment questions from defects. For partial work list remaining areas. Do not give a security score, universal all-clear or compliance certification.
-4. **Next steps** — give an ordered fix and recheck plan. For applied changes summarize the diff, tests and any unverified behavior.
+4. **Next steps** — give an ordered fix and recheck plan. For each change give the affected files, what changed, the checks actually run, results and any unverified behavior. Distinguish skipped tests from failed tests and new failures from baseline failures.
 
 Use **urgent** for credible ongoing exposure or a severe immediate loss, **high** for a consequential gap to resolve before release, **medium** for bounded risk to schedule, **low** for incremental hardening. Explain reach, privileges, sensitivity and compensating controls. State confidence separately. Escalate credible secret exposure privately with containment advice immediately. Never infer a breach solely from a configuration mistake.

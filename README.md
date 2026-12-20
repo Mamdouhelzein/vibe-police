@@ -1,6 +1,8 @@
 # Website Security Review
 
-A Codex skill for reviewing a website before launch, checking a pull request or planning security fixes. It works from your project files and sanitized deployment evidence. Each finding explains who could be affected, what to change and how to verify the fix.
+A Codex skill that reviews your website, applies safe local fixes, runs regression tests and rechecks the changed code. It reports which fixes passed locally, which changes still need verification and what needs your attention.
+
+**Invoking the skill now edits project files by default.** Include `read-only` in your prompt to get a report without edits. Changes stay in your working tree for review. The skill does not commit, push or deploy them.
 
 **80 controls** · **8 review areas** · **70 linked sources**
 
@@ -10,25 +12,36 @@ A Codex skill for reviewing a website before launch, checking a pull request or 
 
 Download the repository and copy the entire `skills/website-security-review` directory into your website project's `.agents/skills/` directory. The result should include `.agents/skills/website-security-review/SKILL.md` with its sibling folders. Keep any existing local customization when updating. See [Codex skill discovery](https://developers.openai.com/codex/skills/) for other installation locations.
 
-Open the project in Codex and try one of these prompts.
+Open the project in Codex and choose a scope.
+
+**Full project**
 
 ```text
-Use $website-security-review for a full prelaunch review. Keep it read-only.
-Give me a prioritized fix list, coverage by control ID and anything I need
-to confirm with my hosting provider.
+Use $website-security-review on this project before launch.
 ```
 
-```text
-Use $website-security-review on this checkout change. Check payment
-confirmation, duplicate submissions, authorization and private data.
-Explain any release blockers in plain language.
-```
+**Focused fixes**
 
 ```text
-Use $website-security-review to check sign-in and password reset limits,
-API key handling, SQL parameter binding and XSS defenses. Add local
-regression tests for the fixes we agreed on.
+Use $website-security-review on sign-in and password recovery.
+Check rate limiting, session handling and private data.
 ```
+
+**Report only**
+
+```text
+Use $website-security-review in read-only mode. Prioritize the findings
+and tell me which settings to confirm with my hosting provider.
+```
+
+## How automatic fixes work
+
+1. Codex checks the project, existing edits and relevant tests. It prioritizes confirmed problems by impact.
+2. It applies small, reversible fixes when the project establishes the intended behavior. It preserves unrelated edits and legitimate use.
+3. It adds or extends regression tests, runs safe local checks and reviews the final diff. It rechecks affected controls and distinguishes pre-existing failures from regressions.
+4. It reports verified changes, unverified changes and open tasks separately. A blocked item does not stop independent fixes.
+
+For example, if a directory's public contract permits only a handle and avatar, Codex can limit that response to those fields and test that a private contact preference stays private. If the hosting provider controls caching and its settings are missing, Codex flags that question for the owner. It leaves live changes, credential rotation and destructive migrations to a separate workflow.
 
 ## What gets reviewed
 
@@ -43,11 +56,11 @@ regression tests for the fixes we agreed on.
 | Deployment | Debug flags, previews, DNS, containers, dependencies, CI permissions |
 | Resilience and user safety | Error handling, alerts, backups, rollback, accessible recovery, lost work |
 
-## What a finding looks like
+## Example of a fix that needs a decision
 
 > **High · Recovery email limits apply separately on each server**
 >
-> Four workers can each send three emails to the same recipient in an hour. The service promises three in total. The backend owner should reserve each send against one shared, atomic limit before contacting the mail provider.
+> Four workers can each send three emails to the same recipient in an hour. The service promises three in total. The project has no shared store or approved provider. The backend owner needs to select one so each send can reserve a slot atomically before contacting the mail provider.
 >
 > **Evidence** — Fictional production design, AB01 and AB03, high confidence.
 >
@@ -57,7 +70,7 @@ A public project identifier can be intentional. A missing gateway configuration 
 
 ## Scope and privacy
 
-Codex performs the review. It does not probe a deployed website. Supply the intended environment, relevant configuration and sanitized provider settings when available. Never paste credentials or customer records. Keep findings, test evidence and worksheets private. Follow your organization's rules for sharing code with an AI service.
+Codex performs the review and edits the supplied project in fix mode. It does not probe a deployed website. Supply the intended environment, relevant configuration and sanitized provider settings when available. Never paste credentials or customer records. Keep findings, test evidence and worksheets private. Follow your organization's rules for sharing code with an AI service.
 
 Source review alone cannot confirm deployed controls, detect every defect, establish a past breach or certify compliance. A review can identify areas that need operational evidence, accessibility testing or specialist review. The source map is a dated research snapshot.
 

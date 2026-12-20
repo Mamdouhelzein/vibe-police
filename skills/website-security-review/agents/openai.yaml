@@ -1,4 +1,4 @@
 interface:
   display_name: "Website Security Review"
-  short_description: "Review website security controls and launch risks"
-  default_prompt: "Use $website-security-review to review this project before launch, prioritize fixes, and identify missing deployment evidence."
+  short_description: "Review websites, apply safe fixes and test them"
+  default_prompt: "Use $website-security-review to review the entire project, apply safe local fixes, run regression tests and report remaining risks."
