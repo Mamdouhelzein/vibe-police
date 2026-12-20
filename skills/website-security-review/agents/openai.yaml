@@ -1,0 +1,4 @@
+interface:
+  display_name: "Website Security Review"
+  short_description: "Review website security controls and launch risks"
+  default_prompt: "Use $website-security-review to review this project before launch, prioritize fixes, and identify missing deployment evidence."
