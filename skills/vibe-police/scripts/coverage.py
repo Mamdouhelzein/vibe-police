@@ -6,13 +6,33 @@ from pathlib import Path
 import re
 import sys
 
+LIMIT = 4 * 1024 * 1024
 CATALOG = Path(__file__).resolve().parents[1] / "references" / "controls.md"
 STATES = ("supported", "gap", "unknown", "na")
 
 
+# A damaged or reformatted Markdown table must not redefine a complete review.
+EXPECTED_IDS = {
+    f"{group}{number:02d}"
+    for group in ("ID", "AB", "IN", "WEB", "DATA", "INT", "OPS", "SAFE")
+    for number in range(1, 11)
+}
+
+
+def bounded_text(path):
+    if path.is_symlink() or not path.is_file():
+        raise ValueError("expected a regular file")
+    with path.open("rb") as source:
+        raw = source.read(LIMIT + 1)
+    if len(raw) > LIMIT:
+        raise ValueError("input too large")
+    return raw.decode("utf-8")
+
+
 def catalog():
     ids = []
-    for line in CATALOG.read_text(encoding="utf-8").splitlines():
+    for line in bounded_text(CATALOG).splitlines():
+        line = line.strip()
         if not line.startswith("|") or line.startswith(("| ID |", "| ---")):
             continue
         fields = [s.strip() for s in line.strip("|").split("|")]
@@ -21,6 +41,8 @@ def catalog():
         ids.append(fields[0])
     if not ids or len(ids) != len(set(ids)):
         raise ValueError("empty catalog or duplicate control ID")
+    if set(ids) != EXPECTED_IDS:
+        raise ValueError("catalog does not match the expected control IDs")
     return ids
 
 
@@ -70,7 +92,7 @@ def main():
             blank = {key: {"status": "", "note": ""} for key in ids}
             print(json.dumps({"scope": "", "controls": blank}, indent=2))
             return 0
-        data = json.loads(args.worksheet.read_text(encoding="utf-8"), object_pairs_hook=unique_keys)
+        data = json.loads(bounded_text(args.worksheet), object_pairs_hook=unique_keys)
         counts = validate(data, ids)
     except (OSError, UnicodeError, json.JSONDecodeError, RecursionError):
         print("Cannot read catalog or worksheet as valid UTF-8 and JSON.", file=sys.stderr)
