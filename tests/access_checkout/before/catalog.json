@@ -1,0 +1,8 @@
+{
+    "lookup": ["guest", "member", "editor", "admin"],
+    "single": ["admin","editor"],
+    "batch": ["admin","member"],
+    "identity": "badge",
+    "description": ["admin","editor"],
+    "rate": ["member"]
+}

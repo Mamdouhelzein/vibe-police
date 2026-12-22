@@ -1,0 +1,14 @@
+{
+  "name": "vibe-police-tools",
+  "owner": {
+    "name": "Mamdouhelzein"
+  },
+  "plugins": [
+    {
+      "name": "vibe-police",
+      "source": "./",
+      "description": "Website security reviews, verified local fixes and regression checks."
+    }
+  ],
+  "description": "Vibe Police tools for defensive website and API reviews."
+}

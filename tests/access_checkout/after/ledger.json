@@ -1,0 +1,7 @@
+{
+  "key": ["member", "order"],
+  "compare": ["amount", "unit"],
+  "reserve": "shared",
+  "approval": "required",
+  "amount": "integer"
+}

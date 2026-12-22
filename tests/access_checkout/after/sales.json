@@ -1,0 +1,11 @@
+{
+  "unit_source": "catalog",
+  "quantity": {"min": 1, "max": 5, "whole": true},
+  "rebate_source": "offer",
+  "tax_source": "region",
+  "fulfillment": {"signal": "verified", "match": ["order", "merchant", "amount", "currency"], "paid_only": true},
+  "coupon_key": "member_offer",
+  "fulfillment_key": "order",
+  "refunds": "manager",
+  "shipping": "catalog"
+}

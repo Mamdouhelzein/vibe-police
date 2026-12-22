@@ -1,0 +1,8 @@
+{
+  "name": "vibe-police",
+  "description": "Review web projects against 80 controls, verify safe local repairs and report remaining risks.",
+  "version": "1.0.0",
+  "author": { "name": "Mamdouhelzein" },
+  "repository": "https://github.com/Mamdouhelzein/vibe-police",
+  "keywords": ["security", "web", "review", "testing"]
+}

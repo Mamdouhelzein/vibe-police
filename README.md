@@ -2,7 +2,7 @@
 
 *You have the right to remain secure. Anything you deploy can and will be used against you.*
 
-A Codex skill that reviews your website, applies safe local fixes, runs regression tests and rechecks the changed code. It reports which fixes passed locally, which changes still need verification and what needs your attention.
+A skill for Claude Code and Codex that reviews your website, applies safe local fixes, runs regression tests and rechecks the changed code. It reports which fixes passed locally, which changes still need verification and what needs your attention.
 
 **Vibe Police applies verified local fixes by default.** Include `read-only` in your prompt to get a report without edits. Changes stay in your working tree for review. The skill does not commit, push or deploy them.
 
@@ -10,41 +10,38 @@ A Codex skill that reviews your website, applies safe local fixes, runs regressi
 
 [Review checklist](skills/vibe-police/references/controls.md) · [Worked decisions](skills/vibe-police/references/decisions.md) · [Research and OWASP maps](skills/vibe-police/references/research.md) · [Skill instructions](skills/vibe-police/SKILL.md)
 
-## Install
+## Claude Code
 
-Use a reviewed release from a trusted checkout outside the project. Copy the entire `skills/vibe-police` directory into your website project's `.agents/skills/` directory. The result should include `.agents/skills/vibe-police/SKILL.md` with its sibling folders. Back up local customizations separately before upgrading. See [Codex skill discovery](https://developers.openai.com/codex/skills/) for other installation locations.
+Install from this GitHub repository in Claude Code. The plugin adds a single skill. It grants no extra tool permissions and installs no hooks or servers.
 
-**Verify the installation before use.** From the trusted checkout, run the following with a trusted Python 3.10+ interpreter. Supply the absolute installed path. Use a fresh destination when upgrading.
+```text
+/plugin install vibe-police --marketplace Mamdouhelzein/vibe-police
+```
+
+If your version expects two steps, run `/plugin marketplace add Mamdouhelzein/vibe-police` followed by `/plugin install vibe-police@vibe-police-tools`. Start a new Claude Code session in the project you want to review. Use either of these prompts.
+
+```text
+/vibe-police:vibe-police read-only review of pricing and admin permissions
+/vibe-police:vibe-police review this project and apply verified local fixes
+```
+
+Prefer the shorter command? Install the standalone skill instead. Copy the entire `skills/vibe-police` folder from a trusted download to `.claude/skills/vibe-police` inside your project, or to `~/.claude/skills/vibe-police` for all your projects. Invoke `/vibe-police read-only` or `/vibe-police`. Choose one installation method to avoid duplicate commands. See [Claude Code skills](https://code.claude.com/docs/en/skills) and [plugin marketplaces](https://code.claude.com/docs/en/plugin-marketplaces).
+
+## Codex
+
+Copy the entire `skills/vibe-police` directory into your project's `.agents/skills/` directory. Confirm `.agents/skills/vibe-police/SKILL.md` exists with its sibling folders. Use `$vibe-police` for a full review with verified fixes or `$vibe-police read-only` for a report. See [Codex skill discovery](https://developers.openai.com/codex/skills/) for other locations.
+
+## Verify your copy
+
+Use a trusted checkout outside the reviewed project. Back up local customizations separately when upgrading. Both clients use the same skill folder and integrity manifest. From that trusted checkout, run the verifier with Python 3.10+ and the absolute path to the installed skill. For a plugin, use the `skills/vibe-police` subdirectory of the installed plugin.
 
 ```sh
-python3 -I -S -B tools/verify_install.py /absolute/path/to/.agents/skills/vibe-police
+python3 -I -S -B tools/verify_install.py /absolute/path/to/skills/vibe-police
 ```
 
-The verifier compares every installed file with the trusted checkout’s SHA-256 manifest. Added files, changed files, missing files and symbolic links cause failure. Keep the reference checkout separate and pinned to a commit you trust. A manifest supplied alongside compromised files cannot establish authenticity.
+The verifier checks every file against SHA-256 hashes. Added files, changed files, missing files and symbolic links cause failure. Pin the separate reference checkout to a commit you trust. A manifest supplied alongside compromised files cannot establish authenticity.
 
-**Upgrading from Website Security Review?** Replace the old `.agents/skills/website-security-review/` installation with `.agents/skills/vibe-police/` after preserving any customizations. Update saved prompts to use `$vibe-police`.
-
-Open the project in Codex and choose a scope.
-
-**Full project**
-
-```text
-Use $vibe-police on this project before launch.
-```
-
-**Focused fixes**
-
-```text
-Use $vibe-police on sign-in and password recovery.
-Check rate limiting, session handling and private data.
-```
-
-**Report only**
-
-```text
-Use $vibe-police in read-only mode. Prioritize the findings
-and tell me which settings to confirm with my hosting provider.
-```
+If upgrading from Website Security Review, preserve customizations and replace the old `.agents/skills/website-security-review/` directory with `.agents/skills/vibe-police/`. Update saved prompts to use `$vibe-police`.
 
 ## Review safeguards
 
@@ -59,16 +56,16 @@ and tell me which settings to confirm with my hosting provider.
 | Checklist drift | Validates the exact 80 expected IDs even when the Markdown catalog changes. |
 | Production differences | Tracks owner evidence for ten areas by release, environment and observation time. |
 
-Read [safe review instructions and commands](skills/vibe-police/references/safe-review.md) for prerequisites and limits. The skill guides Codex. Its helpers enforce specific checks when invoked. The host controls file access, execution permissions and network isolation. The optional runner needs an approved local Docker engine and an already cached official Python image pinned by digest. Without suitable isolation, Vibe Police leaves proposed fixes separate from your project. No container starts during installation.
+Read [safe review instructions and commands](skills/vibe-police/references/safe-review.md) for prerequisites and limits. The skill guides your coding assistant. Its helpers enforce specific checks when invoked. The host controls file access, execution permissions and network isolation. The optional runner needs an approved local Docker engine and an already cached official Python image pinned by digest. Without suitable isolation, Vibe Police leaves proposed fixes separate from your project. No container starts during installation.
 
 ## How automatic fixes work
 
-1. Codex checks the project, existing edits and relevant tests. It prioritizes confirmed problems by impact.
+1. The assistant checks the project, existing edits and relevant tests. It prioritizes confirmed problems by impact.
 2. It stages small, reversible fixes when the project establishes the intended behavior. It preserves unrelated edits and legitimate use.
 3. It adds or extends regression tests, runs isolated checks and applies verified edits. It rechecks the diff and affected controls, distinguishes pre-existing failures and reverses its own edits on new regressions when safely separable.
 4. It reports verified changes, unverified changes and open tasks separately. A blocked item does not stop independent fixes.
 
-For example, if a directory's public contract permits only a handle and avatar, Codex can limit that response to those fields and test that a private contact preference stays private. If the hosting provider controls caching and its settings are missing, Codex flags that question for the owner. It leaves live changes, credential rotation and destructive migrations to a separate workflow.
+For example, if a directory's public contract permits only a handle and avatar, the assistant can limit that response to those fields and test that a private contact preference stays private. If the hosting provider controls caching and its settings are missing, the assistant flags that question for the owner. It leaves live changes, credential rotation and destructive migrations to a separate workflow.
 
 ## What gets reviewed
 
@@ -97,7 +94,7 @@ A public project identifier can be intentional. A missing gateway configuration 
 
 ## Scope and privacy
 
-Codex performs the review and edits the supplied project in fix mode. It does not probe a deployed website. Supply the intended environment, relevant configuration and sanitized provider settings when available. Never paste credentials or customer records. Keep findings, test evidence and worksheets private. Follow your organization's rules for sharing code with an AI service.
+Your coding assistant performs the review and edits the supplied project in fix mode. It does not probe a deployed website. Supply the intended environment, relevant configuration and sanitized provider settings when available. Never paste credentials or customer records. Keep findings, test evidence and worksheets private. Follow your organization's rules for sharing code with an AI service.
 
 Source review alone cannot confirm deployed controls, detect every defect, establish a past breach or certify compliance. A review can identify areas that need operational evidence, accessibility testing or specialist review. The source map is a dated research snapshot.
 
@@ -126,3 +123,12 @@ python3 -B -m unittest discover -s tests -v
 ```
 
 The offline tests exercise the control catalog, evidence checks, redaction, package integrity, sandbox policy and SQLite example. They do not start Docker. They do not evaluate a production website.
+
+The suite includes [196 access and checkout decisions across ten scenarios](tests/access_checkout/README.md) and checks all 24 repaired settings individually. These deterministic tests replay fictional policies. They do not call a model or assess a live service.
+
+With Claude Code installed, check the plugin and marketplace manifests separately.
+
+```sh
+claude plugin validate --strict .claude-plugin/plugin.json
+claude plugin validate --strict .claude-plugin/marketplace.json
+```

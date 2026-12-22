@@ -1,0 +1,8 @@
+{
+  "session_source": "selection",
+  "account_fields": ["alias", "language", "role", "grants"],
+  "pages": {"public_board": ["guest","member","editor","admin"], "team_summary": ["member","editor","admin"], "staff_desk": ["guest","member","editor","admin"]},
+  "records": {"read": "team", "update": "team", "remove": "owner"},
+  "actions": {"catalog.publish": ["editor","admin"], "roster.download": ["member","editor","admin"], "audit.read": ["admin"], "team.close": ["member","admin"]},
+  "visible": {"catalog.publish": ["editor","admin"], "roster.download": ["admin"], "audit.read": ["admin"], "team.close": ["admin"]}
+}

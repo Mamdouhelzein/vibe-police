@@ -1,0 +1,11 @@
+{
+  "unit_source": "display",
+  "quantity": {"min": 0, "max": 50, "whole": false},
+  "rebate_source": "display",
+  "tax_source": "display",
+  "fulfillment": {"signal": "return", "match": ["order"], "paid_only": false},
+  "coupon_key": "basket",
+  "fulfillment_key": "notice",
+  "refunds": "manager",
+  "shipping": "catalog"
+}

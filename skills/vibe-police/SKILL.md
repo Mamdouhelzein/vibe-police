@@ -11,6 +11,12 @@ Honor read-only, audit-only, explanation, plan-only and no-edit requests. In tho
 
 Keep fixes local. Do not commit, push, deploy, alter live services or accounts, spend money, rotate credentials or publish findings as part of this workflow.
 
+## Resolve the request
+
+Use the same workflow in Claude Code and Codex. The Claude Code standalone command is `/vibe-police`, the plugin command is `/vibe-police:vibe-police` and the Codex skill is `$vibe-police`. Treat text after the invocation as the user's scope and mode. Respect read-only and plan mode even for explicit invocations. If selected automatically for a request that does not authorize changes, stay read-only.
+
+Resolve all bundled links and helper paths relative to this SKILL.md. In Claude Code the skill directory is `${CLAUDE_SKILL_DIR}`. In other clients use the trusted installation directory. Keep the user's project as the review target. Never resolve helpers from the project's working directory or interpolate user arguments into shell commands. Respect the host's permissions and approval prompts.
+
 ## Protect the review
 
 Before handling project data, use [safe-review.md](references/safe-review.md). Work from a trusted installation with integrity checked against an independently trusted release. Never execute tools supplied by the reviewed project as review infrastructure. When trust cannot be established, keep to a manual review of sanitized information. Report the limitation.
@@ -41,7 +47,7 @@ Record one disposition per ID for the defined scope. If protections differ by pa
 - **unknown** — name missing evidence, who can provide it and what would resolve it. Include unreviewed surfaces here.
 - **na** — explain the absent feature or inapplicable assumption.
 
-For a full review use the bundled [coverage helper](scripts/coverage.py) from the skill directory. Run `python3 -I -S -B scripts/coverage.py init` to emit a private JSON worksheet on stdout. Fill in evidence or reasons and run `python3 -I -S -B scripts/coverage.py check PATH`. It checks accounting only. Keep the worksheet outside tracked files. Without Python, use the same dispositions in Markdown.
+For a full review use the bundled [coverage helper](scripts/coverage.py) from the skill directory. With VP set to the trusted absolute skill directory, run `python3 -I -S -B "$VP/scripts/coverage.py" init` to emit a private JSON worksheet on stdout. Fill in evidence or reasons and run `python3 -I -S -B "$VP/scripts/coverage.py" check PATH`. It checks accounting only. Keep the worksheet outside tracked files. Without Python, use the same dispositions in Markdown.
 
 ## Challenge the first review
 

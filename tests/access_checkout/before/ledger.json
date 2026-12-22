@@ -1,0 +1,7 @@
+{
+  "key": ["delivery"],
+  "compare": ["amount"],
+  "reserve": "per_clerk",
+  "approval": "required",
+  "amount": "integer"
+}
